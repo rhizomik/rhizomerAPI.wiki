@@ -1,5 +1,3 @@
-# Appendix: Deploy Neptune and Rhizomer
-
 In this section, we walk you through deploying Neptune and Rhizomer in order to interactively explore knowledge graphs.
 
 ### Neptune deployment
