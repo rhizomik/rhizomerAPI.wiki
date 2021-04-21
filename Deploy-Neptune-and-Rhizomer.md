@@ -126,7 +126,7 @@ echo $HOSTNAME
 
 Enter the DNS name in your preferred browser. You should see Rhizomer's **About** page.
 
-<img src="Appendix/Fig1.png" style="zoom:80%;" />
+<img src="images/Deploy-Neptune-and-Rhizomer/Fig1.png" style="zoom:80%;" />
 
 To manage users and registered datasets, sign in with the username admin and the default password provided in the docker-compose.yml during deployment, for instance password.
 
