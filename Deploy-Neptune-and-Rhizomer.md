@@ -44,7 +44,7 @@ aws ec2 authorize-security-group-ingress --group-name rhizomer-security-group --
 aws ec2 authorize-security-group-ingress --group-name rhizomer-security-group --protocol tcp --port 8080 --cidr 0.0.0.0/0
 ```
 
-5.  Now we can finally create the cluster, associated to the previous security group though its returned identifier. Additionally, we configure the identifier of the VPC where the Neptune cluster is (and the subnets corresponding to this VPC) plus the instance type, ECS configuration, and the profile to use:
+5.  Now we can finally create the cluster, associated with the previous security group through its returned identifier. Additionally, we configure the identifier of the VPC where the Neptune cluster is (and the subnets corresponding to this VPC) plus the instance type, ECS configuration, and the profile to use:
 
 ```shell
 ecs-cli up --security-group sg-01686595045d81747 --capability-iam --vpc vpc-2788025d --subnets subnet-1ebdb354 --instance-type t2.micro --size 1 --cluster rhizomer --cluster-config rhizomer-config --ecs-profile rhizomer-profile --force
@@ -126,7 +126,7 @@ echo $HOSTNAME
 
 Enter the DNS name in your preferred browser. You should see Rhizomer's **About** page.
 
-<img src="images/Deploy-Neptune-and-Rhizomer/Fig1.png" style="zoom:80%;" />
+<img src="images/Deploy-Neptune-and-Rhizomer/Fig1.png" style="zoom:70%;" />
 
 To manage users and registered datasets, sign in with the username admin and the default password provided in the docker-compose.yml during deployment, for instance password.
 
@@ -139,7 +139,7 @@ We can now define a new dataset to explore.
 3.  For name, enter a name for your dataset.
 4.  For **Query Type**, choose your type of query (for this post, we choose **Detailed**).
 
-<img src="Appendix/Fig2.png" style="zoom:80%;" />
+<img src="images/Deploy-Neptune-and-Rhizomer/Fig2.png" style="zoom:70%;" />
 
 5. For **SPARQL Server type**¸ choose **Amazon Neptune**. 
 
@@ -151,15 +151,15 @@ We can now define a new dataset to explore.
 
 7. Optionally, you can make the endpoint writable or password protected.
 
-   <img src="Appendix/Fig3.png" style="zoom:80%;" />
+   <img src="images/Deploy-Neptune-and-Rhizomer/Fig3.png" style="zoom:70%;" />
 
    You can retrieve your Neptune endpoint on the **Instances** page of the Neptune console.
 
-   <img src="Appendix/Fig4.png" style="zoom:80%;" />
+   <img src="images/Deploy-Neptune-and-Rhizomer/Fig4.png" style="zoom:70%;" />
 
 8. In the **Dataset Graphs** section, we load data into the new graph.
 
-   We can use an URI (either an URL or URN) to identify the new graph (for this post, we enter urn:game_of_thrones).
+   We can use a URI (either an URL or URN) to identify the new graph (for this post, we enter urn:game_of_thrones).
 
 9. Choose **Add Graph**. 
 
@@ -171,15 +171,15 @@ We can now define a new dataset to explore.
 
 11. Choose **Submit** to load the data into Neptune.
 
-    <img src="Appendix/Fig5.png" style="zoom:80%;" />
+    <img src="images/Deploy-Neptune-and-Rhizomer/Fig5.png" style="zoom:70%;" />
 
-    After the we load the data, we can explore the graph `urn:game_of_thrones`.
+    After we load the data, we can explore the graph `urn:game_of_thrones`.
 
-<img src="Appendix/Fig6.png" style="zoom:80%;" />
+<img src="images/Deploy-Neptune-and-Rhizomer/Fig6.png" style="zoom:70%;" />
 
 ### Explore a small dataset
 
-When we choose **Explore** in the dataset detail page, we can start inspecting the data we loaded into Neptune. The first thing Rhizomer does when interacting with a dataset is present an overview of the data, which consists of a word cloud generated from the classes in the dataset. Each word in the cloud corresponds to a class, and its size is relative to the number of instances of the class in the dataset.
+When we choose **Explore** on the dataset detail page, we can start inspecting the data we loaded into Neptune. The first thing Rhizomer does when interacting with a dataset is present an overview of the data, which consists of a word cloud generated from the classes in the dataset. Each word in the cloud corresponds to a class, and its size is relative to the number of instances of the class in the dataset.
 
 This visualization is generated automatically by sending the following SPARQL query to the endpoint associated with the explored dataset. The query includes in the FROM clause the graph or graphs selected for exploration:
 
@@ -195,11 +195,11 @@ GROUP BY ?class
 
 As shown in the following network overview, we have four classes: FictionalCharacter, Noble, Book, and Organisation. All the characters in the dataset are instances of FictionalCharacter, but some of them are also Noble. They appear in Books and have allegiance with houses, which are Organisations.
 
-<img src="Appendix/Fig7.png" style="zoom:80%;" />
+<img src="images/Deploy-Neptune-and-Rhizomer/Fig7.png" style="zoom:70%;" />
 
 We can choose a class to explore it further. For example, if we choose **Noble**, we see the following faceted view of all Game of Thrones characters classified as nobles.
 
-<img src="Appendix/Fig8.png" style="zoom:80%;" />
+<img src="images/Deploy-Neptune-and-Rhizomer/Fig8.png" style="zoom:70%;" />
 
 This visualization shows the number of instances for the selected class, initially unconstrained so all 430 of 430 nobles are listed. Rhizomer uses the following query to retrieve the count from Neptune:
 
@@ -277,13 +277,13 @@ LIMIT   10
 
 From this visualization, you can further filter the available instance by one or more specific facet values. There is also an input form for each facet that allows filtering by any of the values.
 
-As we mentioned earlier, Rhizomer also works as linked data browser, so if you choose any resource in the instance descriptions, its description is retrieved and presented if available locally or remotely, from the resource URL. You don't need any prior knowledge about the dataset to explore it, because the overview and faceted views inform you of what classes are present in the dataset and how they're described using properties and values. Rhizomer does all the hard work through SPARQL queries, so you don't need to worry about it.
+As we mentioned earlier, Rhizomer also works as a linked data browser, so if you choose any resource in the instance descriptions, its description is retrieved and presented if available locally or remotely, from the resource URL. You don't need any prior knowledge about the dataset to explore it, because the overview and faceted views inform you of what classes are present in the dataset and how they're described using properties and values. Rhizomer does all the hard work through SPARQL queries, so you don't need to worry about it.
 
 ### Bulk load DBPedia in Neptune
 
 The mechanism provided by Rhizomer to load data into Neptune is only suitable for small data files. For bigger data files, in the order of millions of triples, we recommend using the [bulk loader](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-data.html) provided by Neptune.
 
-The data to upload should be available in an [Amazon Simple Storage Service](http://aws.amazon.com/s3) (Amazon S3) bucket, which Network needs read and list access to.
+The data to upload should be available in an [Amazon Simple Storage Service](http://aws.amazon.com/s3) (Amazon S3) bucket, which Network needs to read and list access to.
 
 DBPedia is a large dataset; it's a semantic version of Wikipedia featuring millions of triples. Therefore, we use a bigger instance for Neptune.
 
@@ -298,17 +298,13 @@ DBPedia is a large dataset; it's a semantic version of Wikipedia featuring milli
 
 4. [Create a VPC endpoint](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-IAM.html#bulk-load-tutorial-vpc) for Amazon S3 (for the Neptune loader to use). 
 
-   Now the Neptune loader has access to the S3 bucket with the DBPedia
-   data. Next, we instruct the loader to get the data from Amazon S3. The
-   loader provides a web API that, for security reasons, is accessible just
-   from machines connected to the VPC where our Neptune instance is.
+   Now the Neptune loader has access to the S3 bucket with the DBPedia data. Next, we instruct the loader to get the data from Amazon S3. The loader provides a web API that, for security reasons, is accessible just from machines connected to the VPC where our Neptune instance is.
 
 5. The easiest way to get one is to start a new t2.micro instance and,
    during the networking part of the configuration process, define that
    it's connected to the same VPC as Neptune.
 
-   In our case, this vpc-id is vpc-2788025d, the same one we used when
-   launching Rhizomer's containers.
+   In our case, this vpc-id is vpc-2788025d, the same one we used when launching Rhizomer's containers.
 
 6.  From the command line of the new instance, we can use curl to
     interact with the loader web API. In the following code, the URL
