@@ -279,13 +279,13 @@ From this visualization, you can further filter the available instance by one or
 
 As we mentioned earlier, Rhizomer also works as a linked data browser, so if you choose any resource in the instance descriptions, its description is retrieved and presented if available locally or remotely, from the resource URL. You don't need any prior knowledge about the dataset to explore it, because the overview and faceted views inform you of what classes are present in the dataset and how they're described using properties and values. Rhizomer does all the hard work through SPARQL queries, so you don't need to worry about it.
 
-### Bulk load DBPedia in Neptune
+### Bulk load DBpedia in Neptune
 
 The mechanism provided by Rhizomer to load data into Neptune is only suitable for small data files. For bigger data files, in the order of millions of triples, we recommend using the [bulk loader](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-data.html) provided by Neptune.
 
 The data to upload should be available in an [Amazon Simple Storage Service](http://aws.amazon.com/s3) (Amazon S3) bucket, which Network needs to read and list access to.
 
-DBPedia is a large dataset; it's a semantic version of Wikipedia featuring millions of triples. Therefore, we use a bigger instance for Neptune.
+DBpedia is a large dataset; it's a semantic version of Wikipedia featuring millions of triples. Therefore, we use a bigger instance for Neptune.
 
 1. We start a new instance with instance class db.r5.2xlarge, which has
    8 vCPU and 64 GiB RAM.
@@ -298,7 +298,7 @@ DBPedia is a large dataset; it's a semantic version of Wikipedia featuring milli
 
 4. [Create a VPC endpoint](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-IAM.html#bulk-load-tutorial-vpc) for Amazon S3 (for the Neptune loader to use). 
 
-   Now the Neptune loader has access to the S3 bucket with the DBPedia data. Next, we instruct the loader to get the data from Amazon S3. The loader provides a web API that, for security reasons, is accessible just from machines connected to the VPC where our Neptune instance is.
+   Now the Neptune loader has access to the S3 bucket with the DBpedia data. Next, we instruct the loader to get the data from Amazon S3. The loader provides a web API that, for security reasons, is accessible just from machines connected to the VPC where our Neptune instance is.
 
 5. The easiest way to get one is to start a new t2.micro instance and,
    during the networking part of the configuration process, define that
@@ -363,7 +363,7 @@ The status, when the load is complete, should look like the following code:
 }
 ```
 
-The status contains the number of files loaded from the S3 bucket and the total amount of triples finally stored. For the subset of DBPedia contained in the bucket, 131,861,846 triples are loaded but 21,012,430
+The status contains the number of files loaded from the S3 bucket and the total amount of triples finally stored. For the subset of DBpedia contained in the bucket, 131,861,846 triples are loaded but 21,012,430
 are repeated. This means that we actually have 110,849,416 triples now in Neptune.
 
 8.  We can check this by sending a query to the Neptune using SPARQL that gets the total amount of triples stored:
@@ -391,16 +391,16 @@ However, it's inconvenient to explore the loaded data through manually crafted S
 
 For more information about the Neptune loader, see [Neptune Loader Reference](https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference.html).
 
-### Prepare DBPedia datasets
+### Prepare DBpedia datasets
 
-In an EC2 instance, we use wget to get the following files from the DBPedia 2016-10 [dump](http://downloads.dbpedia.org/2016-10/core-i18n/en). These are
-just a subset of DBPedia (about 130 million triples), but the most useful for data exploration.
+In an EC2 instance, we use wget to get the following files from the DBpedia 2016-10 [dump](http://downloads.dbpedia.org/2016-10/core-i18n/en). These are
+just a subset of DBpedia (about 130 million triples), but the most useful for data exploration.
 
 | File                                        | Dataset                          | Description                                                  | Size (triples) |
 | ------------------------------------------- | -------------------------------- | ------------------------------------------------------------ | -------------- |
 | article_categories_en.ttl.bz2               | Article Categories               | Links from concepts to categories using the SKOS vocabulary. | 23,990,514     |
 | category_labels_en.ttl.bz2                  | Category Labels                  | Labels for categories.                                       | 1,475,015      |
-| disambiguations_en.ttl.bz2                  | Disambiguations                  | Links extracted from Wikipedia disambiguation pages. Because Wikipedia has no syntax to distinguish disambiguation links from ordinary links, DBPedia uses heuristics. | 1,537,180      |
+| disambiguations_en.ttl.bz2                  | Disambiguations                  | Links extracted from Wikipedia disambiguation pages. Because Wikipedia has no syntax to distinguish disambiguation links from ordinary links, DBpedia uses heuristics. | 1,537,180      |
 | geo_coordinates_en.ttl.bz2                  | Geo Coordinates                  | Geographic coordinates extracted from Wikipedia.             | 2,323,568      |
 | geo_coordinates_mappingbased_en.ttl.bz2     | Geo Coordinates Mappingbased     | Geographic coordinates extracted from Wikipedia originating from mapped infoboxes in the mappings wiki. | 2,450,527      |
 | geonames_links_en.ttl.bz2                   | Geonames Links                   | This file contains the back-links (owl:sameAs) to the Geonames dataset. | 535,380        |
@@ -411,7 +411,7 @@ just a subset of DBPedia (about 130 million triples), but the most useful for da
 | long_abstracts_en.ttl.bz2                   | Long Abstracts                   | Long abstracts (full abstracts) of Wikipedia articles, usually the first section. | 4,935,279      |
 | mappingbased_literals_en.ttl.bz2            | Mappingbased Literals            | High-quality data extracted from infoboxes using the mapping-based extraction (literal properties only). The predicates in this dataset are in the ontology namespace. This data is of much higher quality than the raw infobox properties in the property namespace. | 14,388,537     |
 | mappingbased_objects_en.ttl.bz2             | Mappingbased Objects             | High-quality data extracted from infoboxes using the mapping-based extraction (object properties only). The predicates in this dataset are in the ontology namespace. This data is of much higher quality than the raw infobox properties in the property namespace. | 18,746,174     |
-| mappingbased_objects_uncleaned_en.ttl.bz2   | Mappingbased objects uncleaned   | The DBPedia dataset mappingbased_objects_uncleaned           | 18,806,500     |
+| mappingbased_objects_uncleaned_en.ttl.bz2   | Mappingbased objects uncleaned   | The DBpedia dataset mappingbased_objects_uncleaned           | 18,806,500     |
 | short_abstracts_en.ttl.bz2                  | Short Abstracts                  | Short abstracts (about 600 characters long) of Wikipedia articles. | 4,935,279      |
 | skos_categories_en.ttl.bz2                  | SKOS Categories                  | Information of which concept is a category and how categories are related using the SKOS vocabulary. | 6,083,029      |
 | specific_mappingbased_properties_en.ttl.bz2 | Specific Mappingbased Properties | Infobox data from the mapping-based extraction, using units of measurement more convenient for the resource type, such as square kilometers instead of square meters for the area of a city. | 915,714        |
