@@ -283,7 +283,7 @@ As we mentioned earlier, Rhizomer also works as a linked data browser, so if you
 
 The mechanism provided by Rhizomer to load data into Neptune is only suitable for small data files. For bigger data files, in the order of millions of triples, we recommend using the [bulk loader](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-data.html) provided by Neptune.
 
-The data to upload should be available in an [Amazon Simple Storage Service](http://aws.amazon.com/s3) (Amazon S3) bucket, which Network needs to read and list access to.
+The data to upload should be available in an [Amazon Simple Storage Service](http://aws.amazon.com/s3) (Amazon S3) bucket, which Network needs to read and list access to. To prepare the S3 bucket with DBpedia data, follow the instructions in [Prepare DBpedia Dataset](#prepare-dbpedia-dataset).
 
 DBpedia is a large dataset; it's a semantic version of Wikipedia featuring millions of triples. Therefore, we use a bigger instance for Neptune.
 
@@ -306,8 +306,7 @@ DBpedia is a large dataset; it's a semantic version of Wikipedia featuring milli
 
    In our case, this vpc-id is vpc-2788025d, the same one we used when launching Rhizomer's containers.
 
-6.  From the command line of the new instance, we can use curl to
-    interact with the loader web API. In the following code, the URL
+6.  From the command line of the new instance, we can use curl to interact with the loader web API. In the following code, the URL
     points to your own Neptune instance and the iamRoleArn points to the
     new IAM role:
 
@@ -316,7 +315,7 @@ curl -X POST \
 -H 'Content-Type: application/json' \
 https://neptune.cqqbpgix5bpp.us-east-1.neptune.amazonaws.com:8182/loader -d '
 {
-   "source" : "s3://semantic-data/dbpedia/",
+   "source" : "s3://your-bucket/dbpedia/",
    "format" : "turtle",
    "iamRoleArn" : "arn:aws:iam::761321249597:role/NeptuneLoadFromS3",
    "region" : "us-east-1",
@@ -348,7 +347,7 @@ The status, when the load is complete, should look like the following code:
    "payload" : {
       "feedCount" : [ { "LOAD_COMPLETED" : 18 } ],
       "overallStatus" : {
-         "fullUri" : "s3://semantic-data/dbpedia/",
+         "fullUri" : "s3://your-bucket/dbpedia/",
          "runNumber" : 1,
          "retryNumber" : 0,
          "status" : "LOAD_COMPLETED",
@@ -387,68 +386,60 @@ The following code is the result:
 }
 ```
 
-However, it's inconvenient to explore the loaded data through manually crafted SPARQL queries sent from the command line. Next, we use Rhizomer to interactively explore all the data we loaded.
+However, it's inconvenient to explore the loaded data through manually crafted SPARQL queries sent from the command line. Better to use Rhizomer to interactively explore all the data we loaded.
 
 For more information about the Neptune loader, see [Neptune Loader Reference](https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference.html).
 
-### Prepare DBpedia datasets
+Finally, if you need to clear the default graph where we have loaded all the data, just make the following request:
 
-In an EC2 instance, we use wget to get the following files from the DBpedia 2016-10 [dump](http://downloads.dbpedia.org/2016-10/core-i18n/en). These are
-just a subset of DBpedia (about 130 million triples), but the most useful for data exploration.
-
-| File                                        | Dataset                          | Description                                                  | Size (triples) |
-| ------------------------------------------- | -------------------------------- | ------------------------------------------------------------ | -------------- |
-| article_categories_en.ttl.bz2               | Article Categories               | Links from concepts to categories using the SKOS vocabulary. | 23,990,514     |
-| category_labels_en.ttl.bz2                  | Category Labels                  | Labels for categories.                                       | 1,475,015      |
-| disambiguations_en.ttl.bz2                  | Disambiguations                  | Links extracted from Wikipedia disambiguation pages. Because Wikipedia has no syntax to distinguish disambiguation links from ordinary links, DBpedia uses heuristics. | 1,537,180      |
-| geo_coordinates_en.ttl.bz2                  | Geo Coordinates                  | Geographic coordinates extracted from Wikipedia.             | 2,323,568      |
-| geo_coordinates_mappingbased_en.ttl.bz2     | Geo Coordinates Mappingbased     | Geographic coordinates extracted from Wikipedia originating from mapped infoboxes in the mappings wiki. | 2,450,527      |
-| geonames_links_en.ttl.bz2                   | Geonames Links                   | This file contains the back-links (owl:sameAs) to the Geonames dataset. | 535,380        |
-| homepages_en.ttl.bz2                        | Homepages                        | Links to homepages of persons, organizations, etc.           | 688,563        |
-| images_en.ttl.bz2                           | Images                           | Main image and corresponding thumbnail from the Wikipedia article. | 11,869,354     |
-| instance_types_en.ttl.bz2                   | Instance Types                   | Contains triples of the form \$object rdf:type \$class from the mapping-based extraction. | 5,150,432      |
-| labels_en.ttl.bz2                           | Labels                           | Titles of all Wikipedia articles in the corresponding language. In Wikidata, it contains all the languages a vailable in the mappings Wiki; labels_nmw contains the rest. | 1,2845,252     |
-| long_abstracts_en.ttl.bz2                   | Long Abstracts                   | Long abstracts (full abstracts) of Wikipedia articles, usually the first section. | 4,935,279      |
-| mappingbased_literals_en.ttl.bz2            | Mappingbased Literals            | High-quality data extracted from infoboxes using the mapping-based extraction (literal properties only). The predicates in this dataset are in the ontology namespace. This data is of much higher quality than the raw infobox properties in the property namespace. | 14,388,537     |
-| mappingbased_objects_en.ttl.bz2             | Mappingbased Objects             | High-quality data extracted from infoboxes using the mapping-based extraction (object properties only). The predicates in this dataset are in the ontology namespace. This data is of much higher quality than the raw infobox properties in the property namespace. | 18,746,174     |
-| mappingbased_objects_uncleaned_en.ttl.bz2   | Mappingbased objects uncleaned   | The DBpedia dataset mappingbased_objects_uncleaned           | 18,806,500     |
-| short_abstracts_en.ttl.bz2                  | Short Abstracts                  | Short abstracts (about 600 characters long) of Wikipedia articles. | 4,935,279      |
-| skos_categories_en.ttl.bz2                  | SKOS Categories                  | Information of which concept is a category and how categories are related using the SKOS vocabulary. | 6,083,029      |
-| specific_mappingbased_properties_en.ttl.bz2 | Specific Mappingbased Properties | Infobox data from the mapping-based extraction, using units of measurement more convenient for the resource type, such as square kilometers instead of square meters for the area of a city. | 915,714        |
-| topical_concepts_en.ttl.bz2                 | Topical Concepts                 | Resources that describe a category.                          | 186,680        |
-| Total                                       |                                  |                                                              | 131,862,977    |
-
-To load them, first convert them from BZip2 compression to GZip (use [parallel](http://git.savannah.gnu.org/cgit/parallel.git/tree/README) to speed up the process by converting them in parallel):
-
-```shell
-parallel --progress 'bzcat {} | gzip -c > {.}.gz' ::: *bz2
+```
+curl -X POST -H content-type:application/sparql-update --data-binary 'clear graph <http://aws.amazon.com/neptune/vocab/v01/DefaultNamedGraph>' https://neptune.cqqbpgix5bpp.us-east-1.neptune.amazonaws.com:8182/sparql
 ```
 
-Then upload the converted files to Amazon S3:
+### Prepare DBpedia Dataset
 
-```shell
-aws s3 cp . s3://your-bucket/ --recursive --exclude "*" --include "*.gz"
+The DBpedia files are downloaded from the [DBpedia Databus](https://databus.dbpedia.org/) using the [Databus Client](https://github.com/dbpedia/databus-client).
+
+First, download the client as a JAR file from its GitHub releases:
+
+```
+wget https://github.com/dbpedia/databus-client/releases/download/v0.3.1/databus-client-1.0-SNAPSHOT.jar
 ```
 
-The files available in this S3 bucket should be as follows:
+Then, execute the client (Java required) to retrieve the "[Rhizomer Dump 2021.09.01-en](https://databus.dbpedia.org/rogargon/collections/browsable_core)" collection defined to select the subset of DBpedia files that makes it browsable using Rhizomer:
 
-- https://s3.amazonaws.com/your-bucket/article_categories_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/category_labels_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/disambiguations_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/geo_coordinates_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/geo_coordinates_mappingbased_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/geonames_links_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/homepages_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/images_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/instance_types_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/labels_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/long_abstracts_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/mappingbased_literals_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/mappingbased_objects_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/mappingbased_objects_uncleaned_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/short_abstracts_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/skos_categories_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/specific_mappingbased_properties_en.ttl.gz
-- https://s3.amazonaws.com/your-bucket/topical_concepts_en.ttl.gz
+```
+java -jar databus-client-1.0-SNAPSHOT.jar -f ttl -c bz2 -t ./databus-download/ -s "https://databus.dbpedia.org/rogargon/collections/browsable_core"
+```
 
-Now we're ready to load Wikipedia into Neptune and explore our knowledge graph.
+This will download the following 18 files in the collection (about 2.42 GB of data) into the `databus-download` folder:
+
+| Dataset                                                                                           | Downloads | Variant            | Format |
+|---------------------------------------------------------------------------------------------------|-----------|--------------------|--------|
+| topical-concepts dataset (2021.09.01)                                                             |  1.2 MB   | en                 | ttl    |
+| Cleaned object properties extracted with mappings (2021.09.01)                                    |  175.5 MB | en                 | ttl    |
+|                                                                                                   |  383 KB   | disjointDomain, en | ttl    |
+|                                                                                                   |  685 KB   | disjointRange, en  | ttl    |
+| Numeric Literals converted to designated units with class-specific property mappings (2021.09.01) |  8.3 MB   | en                 | ttl    |
+| Extracted facts from Wikipedia Infoboxes (2021.09.01)                                             |  820 MB   | en                 | ttl    |
+| DBpedia Ontology instance types (2021.09.01)                                                      |  130.6 MB | en, transitive     | ttl    |
+|                                                                                                   |  42.4 MB  | en, specific       | ttl    |
+| Entity Disambiguation Links (2021.09.01)                                                          |  14.3 MB  | en                 | ttl    |
+| Geo-coordinates extracted with mappings (2021.09.01)                                              |  17.1 MB  | en                 | ttl    |
+| geo-coordinates dataset (2021.09.01)                                                              |  32.7 MB  | en                 | ttl    |
+| Wikipedia Article Categories and categories metadata (2021.09.01)                                 |  47.5 MB  | en, skos           | ttl    |
+|                                                                                                   |  17.6 MB  | en, labels         | ttl    |
+|                                                                                                   |  257.5 MB | articles, en       | ttl    |
+| images dataset (2021.09.01)                                                                       |  604.9 MB | en                 | ttl    |
+| Wikipedia page title as rdfs:label (2021.09.01)                                                   |  153.3 MB | en                 | ttl    |
+| homepages dataset (2021.09.01)                                                                    |  11.5 MB  | en                 | ttl    |
+| Literals extracted with mappings (2021.09.01)                                                     |  139.1 MB | en                 | ttl    
+
+
+Neptune is just able to load the input files from Amazon S3. Therefore, the DBpedia files should be uploaded to S3 first:
+
+```shell
+aws s3 cp databus-download/ s3://your-bucket/ --recursive --exclude "*" --include "*.bz2"
+```
+
+Finally, we're ready to load DBpedia into Neptune and explore our knowledge graph following the instructions in [Bulk load DBpedia in Neptune](#bulk-load-dbpedia-in-neptune).
