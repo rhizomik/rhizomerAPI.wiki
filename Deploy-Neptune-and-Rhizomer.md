@@ -393,7 +393,7 @@ For more information about the Neptune loader, see [Neptune Loader Reference](ht
 Finally, if you need to clear the default graph where we have loaded all the data, just make the following request:
 
 ```
-curl -X POST -H content-type:application/sparql-update --data-binary 'clear graph <http://aws.amazon.com/neptune/vocab/v01/DefaultNamedGraph>' https://neptune.cqqbpgix5bpp.us-east-1.neptune.amazonaws.com:8182/sparql
+curl -X POST -H content-type:application/sparql-update --data-binary 'drop graph <http://aws.amazon.com/neptune/vocab/v01/DefaultNamedGraph>' https://neptune.cqqbpgix5bpp.us-east-1.neptune.amazonaws.com:8182/sparql
 ```
 
 ### Prepare DBpedia Dataset
