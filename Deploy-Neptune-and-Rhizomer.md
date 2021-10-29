@@ -339,31 +339,36 @@ The response from the loader indicates the identifier for the load process just 
 curl -G 'https://neptune.cqqbpgix5bpp.us-east-1.neptune.amazonaws.com:8182/loader/d4f889ca-f5b3-47b7-a873-2d4343896a77?details=true'
 ```
 
-The status, when the load is complete, should look like the following code:
+For more information about the Neptune loader, see [Neptune Loader Reference](https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference.html). The status, when the load is complete, should look like the following code:
 
 ```json
 {
-   "status" : "200 OK",
-   "payload" : {
-      "feedCount" : [ { "LOAD_COMPLETED" : 18 } ],
-      "overallStatus" : {
-         "fullUri" : "s3://your-bucket/dbpedia/",
-         "runNumber" : 1,
-         "retryNumber" : 0,
-         "status" : "LOAD_COMPLETED",
-         "totalTimeSpent" : 3622,
-         "totalRecords" : 131861846,
-         "totalDuplicates" : 21012430,
-         "parsingErrors" : 0,
-         "datatypeMismatchErrors" : 0,
-         "insertErrors" : 0
-      }
-   }
+    "status" : "200 OK",
+    "payload" : {
+        "feedCount" : [
+            {
+                "LOAD_COMPLETED" : 18
+            }
+        ],
+        "overallStatus" : {
+            "fullUri" : "s3://your-bucket/dbpedia/",
+            "runNumber" : 1,
+            "retryNumber" : 0,
+            "status" : "LOAD_COMPLETED",
+            "totalTimeSpent" : 6288,
+            "startTime" : 1635457531,
+            "totalRecords" : 323584040,
+            "totalDuplicates" : 2789424,
+            "parsingErrors" : 0,
+            "datatypeMismatchErrors" : 0,
+            "insertErrors" : 0
+        }
+    }
 }
 ```
 
-The status contains the number of files loaded from the S3 bucket and the total amount of triples finally stored. For the subset of DBpedia contained in the bucket, 131,861,846 triples are loaded but 21,012,430
-are repeated. This means that we actually have 110,849,416 triples now in Neptune.
+The status contains the number of files loaded from the S3 bucket and the total amount of triples finally stored. For the subset of DBpedia contained in the bucket, 323,584,040 triples are loaded but 2,789,424
+are duplicates, the same triple is present in more than one file. This means that we actually have 320,794,616 triples now in Neptune. It took 6288 seconds to load it, 1h and 45 minutes approximately.
 
 8.  We can check this by sending a query to the Neptune using SPARQL that gets the total amount of triples stored:
 
@@ -375,26 +380,22 @@ The following code is the result:
 
 ```json
 {
-   "head" : { "vars" : [ "n" ] },
-   "results" : { "bindings" : [ {
+  "head" : {
+    "vars" : [ "n" ]
+  },
+  "results" : {
+    "bindings" : [ {
       "n" : {
-         "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
-         "type" : "literal",
-         "value" : "110849416" }
-      } ]
-   }
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "320794616"
+      }
+    } ]
+  }
 }
 ```
 
-However, it's inconvenient to explore the loaded data through manually crafted SPARQL queries sent from the command line. Better to use Rhizomer to interactively explore all the data we loaded.
-
-For more information about the Neptune loader, see [Neptune Loader Reference](https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference.html).
-
-Finally, if you need to clear the default graph where we have loaded all the data, just make the following request:
-
-```
-curl -X POST -H content-type:application/sparql-update --data-binary 'drop graph <http://aws.amazon.com/neptune/vocab/v01/DefaultNamedGraph>' https://neptune.cqqbpgix5bpp.us-east-1.neptune.amazonaws.com:8182/sparql
-```
+However, it's inconvenient to explore the loaded data through manually crafted SPARQL queries sent from the command line. It is better to use Rhizomer to interactively explore all the data we loaded: https://neptune-rhizomer.rhizomik.net/datasets/dbpedia
 
 ### Prepare DBpedia Dataset
 
