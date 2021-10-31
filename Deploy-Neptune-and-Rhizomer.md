@@ -347,7 +347,7 @@ For more information about the Neptune loader, see [Neptune Loader Reference](ht
     "payload" : {
         "feedCount" : [
             {
-                "LOAD_COMPLETED" : 18
+                "LOAD_COMPLETED" : 12
             }
         ],
         "overallStatus" : {
@@ -355,10 +355,10 @@ For more information about the Neptune loader, see [Neptune Loader Reference](ht
             "runNumber" : 1,
             "retryNumber" : 0,
             "status" : "LOAD_COMPLETED",
-            "totalTimeSpent" : 6288,
-            "startTime" : 1635457531,
-            "totalRecords" : 323584040,
-            "totalDuplicates" : 2789424,
+            "totalTimeSpent" : 2875,
+            "startTime" : 1635709571,
+            "totalRecords" : 237325666,
+            "totalDuplicates" : 2789411,
             "parsingErrors" : 0,
             "datatypeMismatchErrors" : 0,
             "insertErrors" : 0
@@ -367,8 +367,8 @@ For more information about the Neptune loader, see [Neptune Loader Reference](ht
 }
 ```
 
-The status contains the number of files loaded from the S3 bucket and the total amount of triples finally stored. For the subset of DBpedia contained in the bucket, 323,584,040 triples are loaded but 2,789,424
-are duplicates, the same triple is present in more than one file. This means that we actually have 320,794,616 triples now in Neptune. It took 6288 seconds to load it, 1h and 45 minutes approximately.
+The status contains the number of files loaded from the S3 bucket and the total amount of triples finally stored. For the subset of DBpedia contained in the bucket, 237,325,666 triples are loaded but 2,789,411
+are duplicates, the same triple is present in more than one file. This means that we actually have 234,536,255 triples now in Neptune. It took 2875 seconds to load it, 48 minutes approximately.
 
 8.  We can check this by sending a query to the Neptune using SPARQL that gets the total amount of triples stored:
 
@@ -388,7 +388,7 @@ The following code is the result:
       "n" : {
         "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
         "type" : "literal",
-        "value" : "320794616"
+        "value" : "234536255"
       }
     } ]
   }
@@ -413,24 +413,18 @@ Then, execute the client (Java required) to retrieve the "[Rhizomer Dump 2021.09
 java -jar databus-client-1.0-SNAPSHOT.jar -f ttl -c bz2 -t ./databus-download/ -s "https://databus.dbpedia.org/rogargon/collections/browsable_core"
 ```
 
-This will download the following 18 files in the collection (about 2.42 GB of data) into the `databus-download` folder:
+This will download the following 12 files in the collection (about 2 GB of data) into the `databus-download` folder:
 
 | Dataset                                                                                           | Downloads | Variant            | Format |
 |---------------------------------------------------------------------------------------------------|-----------|--------------------|--------|
-| topical-concepts dataset (2021.09.01)                                                             |  1.2 MB   | en                 | ttl    |
 | Cleaned object properties extracted with mappings (2021.09.01)                                    |  175.5 MB | en                 | ttl    |
 |                                                                                                   |  383 KB   | disjointDomain, en | ttl    |
 |                                                                                                   |  685 KB   | disjointRange, en  | ttl    |
 | Numeric Literals converted to designated units with class-specific property mappings (2021.09.01) |  8.3 MB   | en                 | ttl    |
 | Extracted facts from Wikipedia Infoboxes (2021.09.01)                                             |  820 MB   | en                 | ttl    |
-| DBpedia Ontology instance types (2021.09.01)                                                      |  130.6 MB | en, transitive     | ttl    |
-|                                                                                                   |  42.4 MB  | en, specific       | ttl    |
-| Entity Disambiguation Links (2021.09.01)                                                          |  14.3 MB  | en                 | ttl    |
+| DBpedia Ontology instance types (2021.09.01)                                                      |  42.4 MB  | en, specific       | ttl    |
 | Geo-coordinates extracted with mappings (2021.09.01)                                              |  17.1 MB  | en                 | ttl    |
-| geo-coordinates dataset (2021.09.01)                                                              |  32.7 MB  | en                 | ttl    |
-| Wikipedia Article Categories and categories metadata (2021.09.01)                                 |  47.5 MB  | en, skos           | ttl    |
-|                                                                                                   |  17.6 MB  | en, labels         | ttl    |
-|                                                                                                   |  257.5 MB | articles, en       | ttl    |
+| geo-coordinates dataset (2021.09.01)                                                              |  32.7 MB  | en                 | ttl    |   |
 | images dataset (2021.09.01)                                                                       |  604.9 MB | en                 | ttl    |
 | Wikipedia page title as rdfs:label (2021.09.01)                                                   |  153.3 MB | en                 | ttl    |
 | homepages dataset (2021.09.01)                                                                    |  11.5 MB  | en                 | ttl    |
