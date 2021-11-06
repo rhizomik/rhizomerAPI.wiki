@@ -319,7 +319,8 @@ https://neptune.cqqbpgix5bpp.us-east-1.neptune.amazonaws.com:8182/loader -d '
    "format" : "turtle",
    "iamRoleArn" : "arn:aws:iam::761321249597:role/NeptuneLoadFromS3",
    "region" : "us-east-1",
-   "failOnError" : "FALSE"
+   "failOnError" : "FALSE",
+   "parserConfiguration" : { "namedGraphUri": "http://aws.amazon.com/neptune/vocab/v01/DefaultNamedGraph" }
 }'
 ```
 
