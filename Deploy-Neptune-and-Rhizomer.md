@@ -344,32 +344,27 @@ For more information about the Neptune loader, see [Neptune Loader Reference](ht
 
 ```json
 {
-    "status" : "200 OK",
-    "payload" : {
-        "feedCount" : [
-            {
-                "LOAD_COMPLETED" : 12
-            }
-        ],
-        "overallStatus" : {
-            "fullUri" : "s3://your-bucket/dbpedia/",
-            "runNumber" : 1,
-            "retryNumber" : 0,
-            "status" : "LOAD_COMPLETED",
-            "totalTimeSpent" : 2875,
-            "startTime" : 1635709571,
-            "totalRecords" : 237325666,
-            "totalDuplicates" : 2789411,
-            "parsingErrors" : 0,
-            "datatypeMismatchErrors" : 0,
-            "insertErrors" : 0
-        }
-    }
+   "status" : "200 OK",
+   "payload" : {
+      "feedCount" : [ { "LOAD_COMPLETED" : 18 } ],
+      "overallStatus" : {
+         "fullUri" : "s3://your-bucket/dbpedia/",
+         "runNumber" : 1,
+         "retryNumber" : 0,
+         "status" : "LOAD_COMPLETED",
+         "totalTimeSpent" : 3622,
+         "totalRecords" : 131861846,
+         "totalDuplicates" : 21012430,
+         "parsingErrors" : 0,
+         "datatypeMismatchErrors" : 0,
+         "insertErrors" : 0
+      }
+   }
 }
 ```
 
-The status contains the number of files loaded from the S3 bucket and the total amount of triples finally stored. For the subset of DBpedia contained in the bucket, 237,325,666 triples are loaded but 2,789,411
-are duplicates, the same triple is present in more than one file. This means that we actually have 234,536,255 triples now in Neptune. It took 2875 seconds to load it, 48 minutes approximately.
+The status contains the number of files loaded from the S3 bucket and the total amount of triples finally stored. For the subset of DBpedia contained in the bucket, 131,861,846 triples are loaded but 21,012,430
+are duplicates, the same triple is present in more than one file. This means that we actually have 110,849,416 triples now in Neptune. It took 3622 seconds to load it, slightly more than one hour.
 
 8.  We can check this by sending a query to the Neptune using SPARQL that gets the total amount of triples stored:
 
@@ -381,26 +376,58 @@ The following code is the result:
 
 ```json
 {
-  "head" : {
-    "vars" : [ "n" ]
-  },
-  "results" : {
-    "bindings" : [ {
+   "head" : { "vars" : [ "n" ] },
+   "results" : { "bindings" : [ {
       "n" : {
-        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
-        "type" : "literal",
-        "value" : "234536255"
-      }
-    } ]
-  }
+         "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+         "type" : "literal",
+         "value" : "110849416" }
+      } ]
+   }
 }
 ```
 
 However, it's inconvenient to explore the loaded data through manually crafted SPARQL queries sent from the command line. It is better to use Rhizomer to interactively explore all the data we loaded: https://neptune-rhizomer.rhizomik.net/datasets/dbpedia
 
-### Prepare DBpedia Dataset
+### Prepare DBpedia dataset
 
-The DBpedia files are downloaded from the [DBpedia Databus](https://databus.dbpedia.org/) using the [Databus Client](https://github.com/dbpedia/databus-client).
+In an EC2 instance, we use wget to get the following files from the DBpedia 2016-10 [dump](http://downloads.dbpedia.org/2016-10/core-i18n/en). These are
+just a subset of DBpedia (about 130 million triples), but the most useful for data exploration.
+
+| File                                        | Dataset                          | Description                                                  | Size (triples) |
+| ------------------------------------------- | -------------------------------- | ------------------------------------------------------------ | -------------- |
+| article_categories_en.ttl.bz2               | Article Categories               | Links from concepts to categories using the SKOS vocabulary. | 23,990,514     |
+| category_labels_en.ttl.bz2                  | Category Labels                  | Labels for categories.                                       | 1,475,015      |
+| disambiguations_en.ttl.bz2                  | Disambiguations                  | Links extracted from Wikipedia disambiguation pages. Because Wikipedia has no syntax to distinguish disambiguation links from ordinary links, DBpedia uses heuristics. | 1,537,180      |
+| geo_coordinates_en.ttl.bz2                  | Geo Coordinates                  | Geographic coordinates extracted from Wikipedia.             | 2,323,568      |
+| geo_coordinates_mappingbased_en.ttl.bz2     | Geo Coordinates Mappingbased     | Geographic coordinates extracted from Wikipedia originating from mapped infoboxes in the mappings wiki. | 2,450,527      |
+| geonames_links_en.ttl.bz2                   | Geonames Links                   | This file contains the back-links (owl:sameAs) to the Geonames dataset. | 535,380        |
+| homepages_en.ttl.bz2                        | Homepages                        | Links to homepages of persons, organizations, etc.           | 688,563        |
+| images_en.ttl.bz2                           | Images                           | Main image and corresponding thumbnail from the Wikipedia article. | 11,869,354     |
+| instance_types_en.ttl.bz2                   | Instance Types                   | Contains triples of the form \$object rdf:type \$class from the mapping-based extraction. | 5,150,432      |
+| labels_en.ttl.bz2                           | Labels                           | Titles of all Wikipedia articles in the corresponding language. In Wikidata, it contains all the languages a vailable in the mappings Wiki; labels_nmw contains the rest. | 1,2845,252     |
+| long_abstracts_en.ttl.bz2                   | Long Abstracts                   | Long abstracts (full abstracts) of Wikipedia articles, usually the first section. | 4,935,279      |
+| mappingbased_literals_en.ttl.bz2            | Mappingbased Literals            | High-quality data extracted from infoboxes using the mapping-based extraction (literal properties only). The predicates in this dataset are in the ontology namespace. This data is of much higher quality than the raw infobox properties in the property namespace. | 14,388,537     |
+| mappingbased_objects_en.ttl.bz2             | Mappingbased Objects             | High-quality data extracted from infoboxes using the mapping-based extraction (object properties only). The predicates in this dataset are in the ontology namespace. This data is of much higher quality than the raw infobox properties in the property namespace. | 18,746,174     |
+| mappingbased_objects_uncleaned_en.ttl.bz2   | Mappingbased objects uncleaned   | The DBpedia dataset mappingbased_objects_uncleaned           | 18,806,500     |
+| short_abstracts_en.ttl.bz2                  | Short Abstracts                  | Short abstracts (about 600 characters long) of Wikipedia articles. | 4,935,279      |
+| skos_categories_en.ttl.bz2                  | SKOS Categories                  | Information of which concept is a category and how categories are related using the SKOS vocabulary. | 6,083,029      |
+| specific_mappingbased_properties_en.ttl.bz2 | Specific Mappingbased Properties | Infobox data from the mapping-based extraction, using units of measurement more convenient for the resource type, such as square kilometers instead of square meters for the area of a city. | 915,714        |
+| topical_concepts_en.ttl.bz2                 | Topical Concepts                 | Resources that describe a category.                          | 186,680        |
+| Total                                       |                                  |                                                              | 131,862,977    |
+
+Neptune is just able to load the input files from Amazon S3. 
+Therefore, the DBpedia files should be uploaded to S3 first:
+
+```shell
+aws s3 cp . s3://your-bucket/ --recursive --exclude "*" --include "*.bz2"
+```
+
+Finally, we're ready to load DBpedia into Neptune and explore our knowledge graph following the instructions in [Bulk load DBpedia in Neptune](#bulk-load-dbpedia-in-neptune).
+
+#### Alternative: DBpedia Databus
+
+The DBpedia files can be also downloaded from [DBpedia Databus](https://databus.dbpedia.org/) using the [Databus Client](https://github.com/dbpedia/databus-client).
 
 First, download the client as a JAR file from its GitHub releases:
 
@@ -425,17 +452,8 @@ This will download the following 12 files in the collection (about 2 GB of data)
 | Extracted facts from Wikipedia Infoboxes (2021.09.01)                                             |  820 MB   | en                 | ttl    |
 | DBpedia Ontology instance types (2021.09.01)                                                      |  42.4 MB  | en, specific       | ttl    |
 | Geo-coordinates extracted with mappings (2021.09.01)                                              |  17.1 MB  | en                 | ttl    |
-| geo-coordinates dataset (2021.09.01)                                                              |  32.7 MB  | en                 | ttl    |   |
+| geo-coordinates dataset (2021.09.01)                                                              |  32.7 MB  | en                 | ttl    |
 | images dataset (2021.09.01)                                                                       |  604.9 MB | en                 | ttl    |
 | Wikipedia page title as rdfs:label (2021.09.01)                                                   |  153.3 MB | en                 | ttl    |
 | homepages dataset (2021.09.01)                                                                    |  11.5 MB  | en                 | ttl    |
-| Literals extracted with mappings (2021.09.01)                                                     |  139.1 MB | en                 | ttl    
-
-
-Neptune is just able to load the input files from Amazon S3. Therefore, the DBpedia files should be uploaded to S3 first:
-
-```shell
-aws s3 cp databus-download/ s3://your-bucket/ --recursive --exclude "*" --include "*.bz2"
-```
-
-Finally, we're ready to load DBpedia into Neptune and explore our knowledge graph following the instructions in [Bulk load DBpedia in Neptune](#bulk-load-dbpedia-in-neptune).
+| Literals extracted with mappings (2021.09.01)                                                     |  139.1 MB | en                 | ttl    |
