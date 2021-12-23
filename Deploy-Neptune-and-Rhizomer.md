@@ -33,7 +33,7 @@ Now you can create the cluster where the containers are launched.
 3.  First, we need a security group for the cluster that opens port 80 for the client and 8080 for the API. We can do so from the command line:
 
 ```shell
-aws ec2 create-security-group --group-name rhizomer-security-group --description "Rhizomer security group" --vpc-id vpc-2788025d
+aws ec2 create-security-group --group-name rhizomer-security-group --description "Rhizomer security group" --vpc-id vpc-1234567a
 ```
 
 4.  We open input traffic to ports 80 and 8080 from anywhere:
@@ -47,7 +47,7 @@ aws ec2 authorize-security-group-ingress --group-name rhizomer-security-group --
 5.  Now we can finally create the cluster, associated with the previous security group through its returned identifier. Additionally, we configure the identifier of the VPC where the Neptune cluster is (and the subnets corresponding to this VPC) plus the instance type, ECS configuration, and the profile to use:
 
 ```shell
-ecs-cli up --security-group sg-01686595045d81747 --capability-iam --vpc vpc-2788025d --subnets subnet-1ebdb354 --instance-type t2.micro --size 1 --cluster rhizomer --cluster-config rhizomer-config --ecs-profile rhizomer-profile --force
+ecs-cli up --security-group sg-0123456789101112 --capability-iam --vpc vpc-1234567a --subnets subnet-1abcd234 --instance-type t2.micro --size 1 --cluster rhizomer --cluster-config rhizomer-config --ecs-profile rhizomer-profile --force
 ```
 
 6.  We use a docker-compose file to define and configure the Docker images to load into our cluster. The following content should be available in a file called `docker-compose.yml`:
@@ -304,7 +304,7 @@ DBpedia is a large dataset; it's a semantic version of Wikipedia featuring milli
    during the networking part of the configuration process, define that
    it's connected to the same VPC as Neptune.
 
-   In our case, this vpc-id is vpc-2788025d, the same one we used when launching Rhizomer's containers.
+   In our case, this vpc-id is vpc-1234567a, the same one we used when launching Rhizomer's containers.
 
 6.  From the command line of the new instance, we can use curl to interact with the loader web API. In the following code, the URL
     points to your own Neptune instance and the iamRoleArn points to the
@@ -313,11 +313,11 @@ DBpedia is a large dataset; it's a semantic version of Wikipedia featuring milli
 ```shell
 curl -X POST \
 -H 'Content-Type: application/json' \
-https://neptune.cqqbpgix5bpp.us-east-1.neptune.amazonaws.com:8182/loader -d '
+https://neptune.abcdefghi1cba.us-east-1.neptune.amazonaws.com:8182/loader -d '
 {
    "source" : "s3://your-bucket/dbpedia/",
    "format" : "turtle",
-   "iamRoleArn" : "arn:aws:iam::761321249597:role/NeptuneLoadFromS3",
+   "iamRoleArn" : "arn:aws:iam::1234567890:role/NeptuneLoadFromS3",
    "region" : "us-east-1",
    "failOnError" : "FALSE",
    "parserConfiguration" : { "namedGraphUri": "http://aws.amazon.com/neptune/vocab/v01/DefaultNamedGraph" }
@@ -329,15 +329,14 @@ The response from the loader indicates the identifier for the load process just 
 ```json
 {
    "status" : "200 OK",
-   "payload" : {
-   "loadId" : "d4f889ca-f5b3-47b7-a873-2d4343896a77"
+   "payload" : { "loadId" : "d4f889ca-f5b3-47b7-a873-2d4343896a77" }
 }
 ```
 
 7.  Use the loadId to check the status of the loading process:
 
 ```shell
-curl -G 'https://neptune.cqqbpgix5bpp.us-east-1.neptune.amazonaws.com:8182/loader/d4f889ca-f5b3-47b7-a873-2d4343896a77?details=true'
+curl -G 'https://neptune.abcdefghi1cba.us-east-1.neptune.amazonaws.com:8182/loader/d4f889ca-f5b3-47b7-a873-2d4343896a77?details=true'
 ```
 
 For more information about the Neptune loader, see [Neptune Loader Reference](https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference.html). The status, when the load is complete, should look like the following code:
@@ -369,7 +368,7 @@ are duplicates, the same triple is present in more than one file. This means tha
 8.  We can check this by sending a query to the Neptune using SPARQL that gets the total amount of triples stored:
 
 ```shell
-curl -X POST --data-binary 'query=SELECT (COUNT(?s) AS ?n) WHERE { ?s ?p ?o }' https://neptune.cqqbpgix5bpp.us-east-1.neptune.amazonaws.com:8182/sparql
+curl -X POST --data-binary 'query=SELECT (COUNT(?s) AS ?n) WHERE { ?s ?p ?o }' https://neptune.abcdefghi1cba.us-east-1.neptune.amazonaws.com:8182/sparql
 ```
 
 The following code is the result:
