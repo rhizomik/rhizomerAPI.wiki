@@ -79,6 +79,7 @@ services:
       - DATABASE_PASSWORD=password
     depends_on:
       - database
+    restart: on-failure
   database:
     image: mariadb:latest
     container_name: database
