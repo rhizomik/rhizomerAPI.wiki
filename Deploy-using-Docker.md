@@ -91,3 +91,5 @@ services:
     expose:
       - "3306"
 ```
+
+After the images are pulled and the containers started, the Rhizomer fronted is available from http://localhost/ and the user can log in using user admin and password password. After logging in, you can [create a new dataset](https://github.com/rhizomik/rhizomerAPI/wiki/Deploy-Neptune-and-Rhizomer#define-a-new-dataset) and configure it to access the SPARQL endpoint with the data to be explored.
