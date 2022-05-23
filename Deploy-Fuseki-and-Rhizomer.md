@@ -115,6 +115,8 @@ As we mentioned earlier, Rhizomer also works as a linked data browser, so if you
 
 You don't need any prior knowledge about the dataset to explore it, because the overview and faceted views inform you of what classes are present in the dataset and how they're described using properties and values. Rhizomer does all the hard work through SPARQL queries, so you don't need to worry about it.
 
+You can also try Rhizomer to explore the Game of Thrones dataset at: https://rhizomer.rhizomik.net/datasets/got
+
 
 
 
