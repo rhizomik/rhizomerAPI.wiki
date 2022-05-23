@@ -185,9 +185,12 @@ We can now define a new dataset to explore.
 
 ### Explore a small dataset
 
-When we choose **Explore** on the dataset detail page, we can start inspecting the data we loaded into Neptune. The first thing Rhizomer does when interacting with a dataset is present an overview of the data, which consists of a word cloud generated from the classes in the dataset. Each word in the cloud corresponds to a class, and its size is relative to the number of instances of the class in the dataset.
+When we choose **Explore** on the dataset detail page, we can start inspecting the data we loaded into Fuseki. The first thing Rhizomer does when interacting with a dataset is present an overview of the data:
 
-This visualization is generated automatically by sending the following SPARQL query to the endpoint associated with the explored dataset. The query includes in the FROM clause the graph or graphs selected for exploration:
+- A word cloud generated from the classes in the dataset, if the dataset `Query Type` was set to `Optimized`. Each word in the cloud corresponds to a class, and its size is relative to the number of instances of the class in the dataset.
+- A network overview of the main classes and relationships among them, if the dataset `Query Type` was set to `Detailed`.
+
+These visualizations are generated automatically by sending SPARQL queries to the endpoint associated with the explored dataset. The queries includes in the FROM clause the graph or graphs selected for exploration. For instance, to retrieve the classes:
 
 ```sparql
 SELECT ?class (COUNT(?instance) AS ?n)
