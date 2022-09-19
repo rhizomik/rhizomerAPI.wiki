@@ -76,16 +76,21 @@ We can now define a new dataset to explore.
 4. To make the dataset viewable by other users, make it `Public`.
 5. For `Query Type`, choose the type of exploration, in this case `Detailed`.
 
-<img src="images/Deploy-Neptune-and-Rhizomer/Fig2.png" style="zoom:70%;" />
+<img src="images/Deploy-Fuseki-and-Rhizomer/Rhizomer-DatasetDetails.png" style="zoom:60%;" />
 
 5. After clicking `Submit`, provide the `SPARQL Server type`¸ choose `Generic`.
 6. Configure the SPARQL endpoint for querying: `http://fuseki:3030/ds/sparql`. Fuseki is configured readable for anyone, so no need to make the endpoint password protected.
 7. We will configure the endpoint as `writable`, so it is also possible to upload data directly from Rhizomer.
 8. The SPARQL Update endpoint is: `http://fuseki:3030/ds/update`, with username `admin` and password `password`.
 
-<img src="images/Deploy-Fuseki-and-Rhizomer/Rhizomer-Fuseki-Endpoint.png" style="zoom:70%;" />
+<img src="images/Deploy-Fuseki-and-Rhizomer/Rhizomer-Fuseki-Endpoint.png" style="zoom:60%;" />
 
-10. Finally, after clicking `Submit`, the endpoint is inspected and the available graphs are presented. Select the only available graph, the one we use when uploading the sample data to Fuseki: `https://rhizomik.net/got`
+10. Then, after clicking `Submit`, the endpoint is inspected and the available graphs are presented. Select the only available graph, the one we use when uploading the sample data to Fuseki: `https://rhizomik.net/got`. 
+    * Note that, if the endpoint is `writable`, it is possible to create new graphs and load data into them through Rhizomer.
+    * Graphs can be loaded as `data` or `ontology`. Those loaded as `data` will be combined and explored. `Ontologies` are used, for the moment, to retrieve classes and properties labels.
+
+<img src="images/Deploy-Fuseki-and-Rhizomer/Rhizomer-DatasetGraphs.png" style="zoom:60%;" />
+
 11. Finally, click **Submit** to complete the Rhizomer dataset creation.
 
 <img src="images/Deploy-Fuseki-and-Rhizomer/Rhizomer-GoT-Dataset.png" style="zoom:70%;" />
